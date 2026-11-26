@@ -1,17 +1,19 @@
-# Machinery explainer videos (Claude Code plugin)
+# Training video maker (Claude Code plugin)
 
-Ask Claude for a video about a machine or a job, and it makes a narrated isometric explainer from the equipment's manual:
+Ask Claude for a video about a machine, a job, a drill or a safety procedure, and it makes a narrated isometric training
+video from the manual or procedure:
 
 > make a video on how our purifier works
 > I need a short on the yearly overhaul of the ballast water filter
 > make a training video on lifeboat launching
+> make a fire drill video for new crew, from our muster list and drill plan
 
 What the skill does:
 1. Asks what the video should cover, the format (long-form or Short), and whether brand names may appear.
 2. Finds the manual on your computer: converted (markdown) manuals first, then PDFs. If only a PDF exists, it shows you the
    options with their cost before spending anything: a free local conversion, or a paid vision conversion through your
-   own OpenRouter key with a live price estimate. With no manual (for example lifeboat launching) it asks for your
-   procedure, or researches official sources and cites them.
+   own OpenRouter key with a live price estimate. With no manual (most drills, lifeboat launching) it asks for your
+   procedure, muster list or drill plan, or researches official sources and cites them.
 3. Collects every fact with its page, lists gaps and contradictions in the source, and writes a script you approve.
 4. Voices it with a free local voice (Kokoro-82M), draws the machine as clean isometric line art from the manual's
    drawings, shows you stills to approve, records, captions and assembles the video, and checks it.
@@ -20,8 +22,8 @@ What the skill does:
 ## Install
 
 ```
-/plugin marketplace add <github-user>/machinery-explainer
-/plugin install machinery-explainer@machinery-explainer
+/plugin marketplace add sriram-metaweave/training-video-maker
+/plugin install training-video-maker@training-video-maker
 ```
 
 The first time, the skill checks your machine. You need ffmpeg, Node.js 18+ and Google Chrome (it tells you how to install

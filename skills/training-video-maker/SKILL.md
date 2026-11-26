@@ -1,15 +1,17 @@
 ---
-name: machinery-explainer
-description: Makes narrated, isometric explainer videos (YouTube long-form or Shorts) that show how a machine works or how a job is done step by step, built from the equipment's own manual or a procedure document. Finds the manual on the user's computer (converted markdown first, then PDF, with the cost of converting shown before anything is spent), extracts every fact with its page, writes a sourced script, voices it with a free local voice, draws the machine as clean isometric line art, records, captions and assembles the video. Use this whenever someone wants a video, animation, explainer, Short or training clip about machinery or a shipboard/industrial procedure (engines, purifiers, pumps, compressors, boilers, ballast water treatment, filters, valves, lifeboat launching, enclosed space entry, maintenance or overhaul jobs), even if they only say "make a video on how X works" or "turn this manual into a video" and give no file path.
+name: training-video-maker
+description: Makes narrated, isometric training and explainer videos (YouTube or Shorts) from a manual, a procedure or drill instructions - how a machine works, a maintenance or overhaul job, an emergency drill (fire, abandon ship, man overboard, enclosed space rescue), a safety procedure or a routine operation. Finds the source on the user's computer (converted markdown first, then PDF, with the cost of converting shown before anything is spent), asks for their own procedure or researches official sources with citations when there is no manual, extracts every fact with its page, writes a sourced script, voices it with a free local voice, draws the equipment and crew as clean isometric line art, records, captions and assembles the video. Use this whenever someone wants a video, animation, explainer, Short or training clip about equipment, a job, a drill or a procedure, even if they only say "make a video on how X works", "make a drill training video" or "turn this manual into a video" and give no file path.
 ---
 
-# Machinery explainer videos
+# Training video maker
 
-Turns a manual or a procedure into a narrated isometric video: the machine drawn as clean ink-and-colour line art, parts that
-move as the narrator speaks, labels, captions, chapters and subtitles. Two finished examples were made this way: how a UV
-ballast water treatment system works (4 min) and the yearly overhaul of its self-cleaning filter (4 min).
+Turns a manual, a procedure or drill instructions into a narrated isometric video: the equipment (and, for drills, the crew)
+drawn as clean ink-and-colour line art, parts and people that move as the narrator speaks, labels, captions, chapters and
+subtitles. Typical subjects: how a machine works, a maintenance or overhaul job, an emergency drill (fire, abandon ship, man
+overboard, enclosed space rescue), a safety procedure, a routine operation. Two finished examples were made this way: how a
+UV ballast water treatment system works (4 min) and the yearly overhaul of its self-cleaning filter (4 min).
 
-The video teaches people how real equipment works and how to work on it safely, so **every fact must come from a source the
+The video teaches people how real equipment works and how to act safely, so **every fact must come from a source the
 user can check** and the sequence of a procedure must be exactly the source's sequence. A wrong step in a maintenance video
 can hurt someone. When the source is silent or contradicts itself, say so in the plan and in the video; never fill the gap.
 
@@ -18,7 +20,7 @@ can hurt someone. When the source is silent or contradicts itself, say so in the
 - Scripts: `${CLAUDE_SKILL_DIR}/scripts/` (run them; do not read them unless something breaks).
 - Data that survives updates (voice model, Python env, saved manual folders): `${CLAUDE_PLUGIN_DATA}`. Prefix every script
   command with `MEX_HOME="${CLAUDE_PLUGIN_DATA}"`. If `${CLAUDE_PLUGIN_DATA}` is empty (skill used outside a plugin), leave
-  MEX_HOME unset; the scripts then use `~/.machinery-explainer`.
+  MEX_HOME unset; the scripts then use `~/.training-video-maker`.
 - Python: plain `python3` for `setup_check.py`; everything else runs with the env's Python,
   `"${CLAUDE_PLUGIN_DATA}/venv/bin/python"` (Windows: `venv\Scripts\python.exe`), which `setup_check.py` prints.
 - Projects: one folder per video, by default `./videos/<slug>/` in the user's working folder.
@@ -50,7 +52,8 @@ Read [references/sources.md](references/sources.md). In short:
 2. Only a PDF? Run `pdf_convert.py info`, then offer the choice with real numbers before converting anything: free local
    conversion (text layer + page images, $0) or paid vision conversion (live price and an estimate for the page count, via
    the user's OpenRouter key). Converting only the relevant pages is usually enough and much cheaper.
-3. No manual at all (e.g. lifeboat launching): ask for the user's own procedure first; only if they have none, research
+3. No manual at all (most drills, e.g. lifeboat launching or a fire drill): ask for the user's own procedure, muster list or
+   drill plan first; only if they have none, research
    official sources on the web, cite each step, and get the source list approved.
 
 ### 3. Read and collect facts

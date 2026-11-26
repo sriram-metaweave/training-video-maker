@@ -1,6 +1,6 @@
-# common.py — shared paths for the machinery-explainer scripts.
+# common.py — shared paths for the training-video-maker scripts.
 # MEX_HOME holds what must survive plugin updates: the voice venv and models, saved manual folders.
-# The skill passes MEX_HOME=${CLAUDE_PLUGIN_DATA}; without it, ~/.machinery-explainer is used.
+# The skill passes MEX_HOME=${CLAUDE_PLUGIN_DATA}; without it, ~/.training-video-maker is used.
 import json, os, platform, re, shutil
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -8,7 +8,7 @@ PLUGIN_ROOT = os.path.dirname(os.path.dirname(SKILL_DIR))
 ASSETS = os.path.join(SKILL_DIR, "assets")
 
 def home():
-    h = os.environ.get("MEX_HOME") or os.path.join(os.path.expanduser("~"), ".machinery-explainer")
+    h = os.environ.get("MEX_HOME") or os.path.join(os.path.expanduser("~"), ".training-video-maker")
     os.makedirs(h, exist_ok=True); return h
 
 def config_path(): return os.path.join(home(), "config.json")

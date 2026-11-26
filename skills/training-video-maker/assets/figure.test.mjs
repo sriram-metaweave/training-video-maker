@@ -1,4 +1,4 @@
-// Generic figure checks for a machinery-explainer project.   MEX_SCRIPTS=<skill>/scripts node --test tests/figure.test.mjs
+// Generic figure checks for a training-video-maker project.   MEX_SCRIPTS=<skill>/scripts node --test tests/figure.test.mjs
 // Add this machine's own sequence checks at the bottom (e.g. "bolts are out before the cover lifts"), using fig.stateAt(scene, t).
 import test from "node:test";
 import assert from "node:assert/strict";

@@ -1,10 +1,10 @@
 # Third-party notices
 
-## Drawing engine (skills/machinery-explainer/assets/core.js)
+## Drawing engine (skills/training-video-maker/assets/core.js)
 
 Based on Colorfigures, with the hand-drawn line displacement set to zero and smoother round parts.
 MIT License. Copyright (c) 2026 April Zhu (Colorfigures, iso-glow); Copyright (c) 2026 Tolga Cohce (iso-figure).
-The full license text is in skills/machinery-explainer/assets/LICENSE-core.txt.
+The full license text is in skills/training-video-maker/assets/LICENSE-core.txt.
 
 ## Voice (downloaded at setup, not included in this repository)
 

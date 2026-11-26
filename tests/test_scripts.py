@@ -1,7 +1,7 @@
 # python3 -m unittest discover -s tests   (run in the plugin root; needs PyMuPDF for the PDF tests)
 import json, os, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPTS = os.path.join(HERE, "..", "skills", "machinery-explainer", "scripts"); sys.path.insert(0, SCRIPTS)
+SCRIPTS = os.path.join(HERE, "..", "skills", "training-video-maker", "scripts"); sys.path.insert(0, SCRIPTS)
 import find_manuals, pdf_convert, check_script, new_project, make_shots
 
 def write(p, s=""):

@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export function loadPuppeteer() {
-  const home = process.env.MEX_HOME || path.join(os.homedir(), ".machinery-explainer");
+  const home = process.env.MEX_HOME || path.join(os.homedir(), ".training-video-maker");
   for (const base of [path.join(here, "..", "..", "..", "package.json"), path.join(home, "recorder", "package.json")]) {
     try { return createRequire(base)("puppeteer-core"); } catch {}
   }

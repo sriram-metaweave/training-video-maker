@@ -1,5 +1,5 @@
 {
-  "name": "machinery-explainer",
+  "name": "training-video-maker",
   "private": true,
   "type": "module",
   "description": "Node dependency of the recorder (headless Chrome control). Claude Code installs it automatically from the lockfile.",

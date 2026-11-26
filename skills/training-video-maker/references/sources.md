@@ -11,7 +11,8 @@
 
 1. Converted manual (markdown pages + page images): fastest, cheapest, and the page images hold the drawings.
 2. PDF on the user's computer: convert first (free or paid, the user decides), or the relevant pages only.
-3. The user's own procedure document (company SMS procedure, checklist, training notes).
+3. The user's own procedure document (company SMS procedure, checklist, training notes). For drills: the muster list, the
+   ship's training manual, the drill plan or checklist, and the equipment maker's operating instructions.
 4. Official sources on the web, cited (last resort for manuals; normal for regulations and generic procedures).
 
 Run `find_manuals.py` with the machine name plus synonyms and maker/model words the user gave
@@ -64,6 +65,9 @@ Ask first whether they have their own procedure (company procedure, checklist, t
 as the source and cite it like a manual.
 
 If they have none and agree to web research:
+- Drills: SOLAS chapter III (musters and drills, the training manual), the LSA Code for the equipment, the FSS Code for
+  fire-fighting systems, and the IMO guidance on enclosed space entry and rescue; the ship's own muster list decides who
+  does what, so a generic video should say "as your muster list assigns" rather than inventing roles.
 - Prefer primary and official sources: IMO conventions and codes (SOLAS, LSA Code, MARPOL), flag-state and class
   guidance, maker publications, national maritime authorities, recognised training bodies. Avoid forums and content farms.
 - Read the pages (fetch them), do not answer from memory; record URL, title, publisher and date for each fact.

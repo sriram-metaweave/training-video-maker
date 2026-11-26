@@ -37,6 +37,15 @@
 - Good-practice steps that are not in the source (e.g. a final leak test) are marked as such in the plan and kept only if the
   user agrees.
 
+## Drills and emergency procedures
+
+- Order: alarm and signal, muster (where, what to bring and wear), roll call and reporting, the actions by role, the
+  equipment in use, stand-down and debrief, and recording the drill.
+- Name roles, not people ("the boat commander", "the fire team leader"); say "as your muster list assigns" where duties vary
+  by ship.
+- Keep alarm signals, times and frequencies exactly as the source gives them (and in `facts`).
+- A drill video must never suggest skipping a check to save time; where the source says "verify", the video shows it.
+
 ## Style
 
 - Plain, spoken English, short sentences, present tense, second person. No marketing words.

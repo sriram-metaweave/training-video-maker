@@ -56,6 +56,13 @@ Materials are `{l, m, d}` tone triples (see the top of the template); add your o
 5. Interiors: draw them only when visible (see-through, or the cover off), back to front inside `tubeF`'s `body`.
 6. Keep detail where the camera goes: fasteners, gaskets, handles and anything the narration names.
 
+### People (drills and procedures)
+
+The template has no person model yet. For drills, draw crew as simple, faceless isometric figures (boxes and rods in a
+frame: torso, head, arms, legs, a hard hat and lifejacket in clear colours), posed per state (standing, walking, hands on a
+lever). Keep proportions consistent (about 175 cm tall), keep motion slow and readable, and colour-code roles if it helps
+(one colour per team). Reuse one `personPart(F, pose)` function for everyone.
+
 ## 4. Scenes, state and timing
 
 - One scene function per `scene` in script.json, in `SCN`: `name(t, S, { D, c, e })` returns SVG.

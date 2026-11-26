@@ -1,8 +1,8 @@
 {
-  "name": "machinery-explainer",
+  "name": "training-video-maker",
   "owner": { "name": "metaweave" },
-  "description": "Narrated isometric explainer videos from machinery manuals and procedures.",
+  "description": "Narrated isometric training videos from manuals, procedures and drill instructions.",
   "plugins": [
-    { "name": "machinery-explainer", "source": "./", "description": "Turns machinery manuals and procedures into narrated isometric explainer videos." }
+    { "name": "training-video-maker", "source": "./", "description": "Turns manuals, procedures and drill instructions into narrated isometric training videos." }
   ]
 }
