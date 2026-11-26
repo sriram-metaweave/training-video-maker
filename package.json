@@ -1,0 +1,9 @@
+{
+  "name": "machinery-explainer",
+  "private": true,
+  "type": "module",
+  "description": "Node dependency of the recorder (headless Chrome control). Claude Code installs it automatically from the lockfile.",
+  "dependencies": {
+    "puppeteer-core": "25.18.1"
+  }
+}

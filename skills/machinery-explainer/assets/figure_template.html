@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  html.rec body{padding:0!important;overflow:hidden!important}
+  html.rec body > header, html.rec .controls, html.rec .made-with, html.rec #btns, html.rec .vset, html.rec .stats,
+  html.rec .zchip, html.rec .lgd, html.rec .toast, html.rec .mcap{display:none!important}
+  html.rec .stage{max-width:none!important;width:100vw;height:100vh}
+  html.rec #fig{max-width:none!important;width:100vw!important;height:100vh!important;max-height:none!important;margin:0!important}
+  #art{filter:none!important}
+</style>
+</head><body>
+<script src="core.js"></script>
+<script>
+/* =====================================================================================================================
+   __TITLE__ — isometric explainer figure (machinery-explainer).
+   Every picture is a pure function of (scene, t). Cues come from timeline.json (inlined by build_figure.py), so an action can
+   start exactly on the sentence that describes it:  const { D, c, e } = SHOT[scene]   D = shot length, c[i]/e[i] = start/end
+   of line i, in seconds from the shot start.
+   window.fig = { scenes, counts, setScene(name), setTime(sec), setView({labels}), stateAt(scene, t), getState() }
+   URL: build.html?rec=1&scene=intro&t=2
+   Units: cm, z up, deck at z = 0. Put the source of every dimension here (manual page / drawing).
+   Toolkit below (kept from the filter overhaul video): frames (at, mv, spin, tip), solids (rodF, boxF, tubeF, ringPart),
+   ink helpers, camera (camPath keys), overlay pills/cards in frame pixels (pill, labelAt, rect2, text2, tick2), deck, shadows.
+   Remove the demo parts and write your own; keep the hook names.
+   ===================================================================================================================== */
+const TL = /*TIMELINE*/null;
+const Q = new URLSearchParams(location.search);
+if (Q.get('rec') === '1'){ window.FIG_A = () => .75; document.documentElement.classList.add('rec'); }
+const W = 1920, H = 1080;
+const BRZ = { l:'#e3dc9f', m:'#c6bd7c', d:'#8a8250' }, BRZI = { l:'#cfc78c', m:'#aaa264', d:'#7a7345' };
+const FLM = { l:'#dfe4e6', m:'#b4bcc0', d:'#7f888c' }, BOLTM = { l:'#c9cfd2', m:'#969ea2', d:'#5f676b' };
+const MOTM = { l:'#7ea2d6', m:'#5d82bb', d:'#33496e' }, GEARM = { l:'#6f8fc2', m:'#4e6fa6', d:'#2c4168' }, DKM = { l:'#6f7479', m:'#53585d', d:'#33373a' };
+const MESH = { l:'#c3c6e2', m:'#a3a7cf', d:'#7478a6' }, MESHI = { l:'#a8abcf', m:'#8a8eb9', d:'#62668f' };
+const NOZ = { l:'#eef1f2', m:'#c3cacd', d:'#868f94' }, BUSH = { l:'#d9a77c', m:'#b98055', d:'#7c5232' };
+const DECKM = { l:'#d9dbd3', m:'#c1c4bb', d:'#979b92' }, CABM = { l:'#f0f1ed', m:'#d6dad4', d:'#a0a59f' }, VBM = { l:'#6a93d8', m:'#4a72b8', d:'#273f6e' };
+const ACTM = { l:'#d9dcdc', m:'#b4babc', d:'#767d80' }, PIPEM = { l:'#eef1f2', m:'#c9d0d3', d:'#8e989c' }, TANKM = { l:'#fbfbf6', m:'#e2e2d8', d:'#b5b5a8' };
+const RUB = { l:'#4a4641', m:'#34312d', d:'#201e1b' }, HOT = { l:'#ff9f5a', m:'#ee7a2e', d:'#b5521a' };
+const RED = '#e2483d', GRN = '#43a85a', YEL = '#f2c230', WATER = '#8cc9ec', PILL = '#fff4d6', PILL_ON = '#f4b829';
+
+/* ---------- small helpers ---------- */
+const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], scl = (a, k) => [a[0]*k, a[1]*k, a[2]*k], lp = (a, b, k) => a + (b - a)*k;
+const lp3 = (a, b, k) => [lp(a[0], b[0], k), lp(a[1], b[1], k), lp(a[2], b[2], k)], cl = x => Math.max(0, Math.min(1, x));
+const E = (t, a, b) => { const x = cl((t - a)/(b - a)); return x*x*x*(x*(x*6 - 15) + 10); };
+const hsh = i => { const v = Math.sin(i*12.9898 + 3.17)*43758.5453; return v - Math.floor(v); };
+const sw = w => `style="stroke-width:${(+w).toFixed(2)}"`;
+const op = (o, s) => o <= .003 || !s ? '' : o >= .997 ? s : `<g opacity="${o.toFixed(3)}">${s}</g>`;
+const part = (name, s) => `<g data-p="${name}">${s}</g>`;
+const RAD = Math.PI/180;
+
+/* ---------- frames: a part is drawn in its own axes (z along the part axis) ---------- */
+const FR0 = { o:[0,0,0], ex:[1,0,0], ey:[0,1,0], ez:[0,0,1] };
+const at = (F, x, y, z) => [0,1,2].map(i => F.o[i] + x*F.ex[i] + y*F.ey[i] + z*F.ez[i]);
+const mv = (F, x, y, z) => ({ ...F, o: at(F, x, y, z) });
+const shift = (F, v) => ({ ...F, o: add(F.o, v) });
+const spin = (F, deg) => { const c = Math.cos(deg*RAD), s = Math.sin(deg*RAD); return { ...F, ex: add(scl(F.ex, c), scl(F.ey, s)), ey: add(scl(F.ex, -s), scl(F.ey, c)) }; };
+const tip = (o, deg) => { const c = Math.cos(deg*RAD), s = Math.sin(deg*RAD); return { o, ex:[1,0,0], ey:[0,c,-s], ez:[0,s,c] }; };   // turned about x
+const camA = F => Math.atan2(dot(CAM_V, F.ey), dot(CAM_V, F.ex))/RAD, topSeen = F => dot(F.ez, CAM_V) > 1e-6, axial = F => Math.abs(dot(F.ez, CAM_V)) > .9999;
+const ringF = (F, r, z, n = 56) => Array.from({ length:n }, (_, i) => { const a = i/n*2*Math.PI; return at(F, r*Math.cos(a), r*Math.sin(a), z); });
+const arcF = (F, r, z, a0, a1, n = 40) => Array.from({ length:n + 1 }, (_, i) => { const a = (a0 + (a1 - a0)*i/n)*RAD; return at(F, r*Math.cos(a), r*Math.sin(a), z); });
+const polF = (F, r, deg, z) => at(F, r*Math.cos(deg*RAD), r*Math.sin(deg*RAD), z);
+const rodF = (F, x, y, z0, z1, r, m, w = 1, r1 = r, n = 44, shade = toneI) => rod(at(F, x, y, z0), at(F, x, y, z1), r, m, shade, w, r1, n);
+const nearInk = (F, r, z, w) => { const a = camA(F); return ink(pd(arcF(F, r, z, a - 90, a + 90), false), w); };
+const ringInk = (F, r, z, w) => ink(pd(ringF(F, r, z)), w);
+const sideInk = (F, prof, w) => { const a = camA(F); return [a - 90, a + 90].map(d => ink(pd(prof.map(([z, r]) => polF(F, r, d, z)), false), w)).join(''); };
+const annulus = (F, z, ro, ri, dir, m, shade = toneI) => { const n = scl(F.ez, dir); if (!vis(n)) return '';
+  return `<path d="${pd(ringF(F, ro, z))}${pd(ringF(F, ri, z).reverse())}" fill="${shade(n, m)}" fill-rule="evenodd"/>`; };
+const nearAnnulus = (F, z, ro, ri, dir, m, shade = toneI) => { const n = scl(F.ez, dir), a = camA(F); if (!vis(n)) return '';
+  return fill(pd([...arcF(F, ro, z, a - 90, a + 90), ...arcF(F, ri, z, a + 90, a - 90)]), shade(n, m)); };
+const loftF = (F, r0, z0, r1, z1, m, shade = tone, flip = false) => loft(ringF(F, r0, z0), ringF(F, r1, z1), n => shade(n, m), flip);
+function boxF(F, x0, y0, z0, x1, y1, z1, m, w = .9, shade = toneI){
+  const c = (x, y, z) => at(F, x, y, z), X = F.ex, Y = F.ey, Z = F.ez, ng = v => scl(v, -1);
+  return [[X, [c(x1,y0,z0), c(x1,y1,z0), c(x1,y1,z1), c(x1,y0,z1)]], [ng(X), [c(x0,y0,z0), c(x0,y1,z0), c(x0,y1,z1), c(x0,y0,z1)]],
+    [Y, [c(x0,y1,z0), c(x1,y1,z0), c(x1,y1,z1), c(x0,y1,z1)]], [ng(Y), [c(x0,y0,z0), c(x1,y0,z0), c(x1,y0,z1), c(x0,y0,z1)]],
+    [Z, [c(x0,y0,z1), c(x1,y0,z1), c(x1,y1,z1), c(x0,y1,z1)]], [ng(Z), [c(x0,y0,z0), c(x1,y0,z0), c(x1,y1,z0), c(x0,y1,z0)]]]
+    .filter(([n]) => vis(n)).map(([n, q]) => shape(q, shade(n, m), w)).join('');
+}
+// an open tube: what is seen through it (body) goes between the far inside and the near outside. `ghost` 0 solid .. 1 see-through
+function tubeF(F, ro, ri, z0, z1, m, mi, o = {}){
+  const up = topSeen(F), zt = up ? z1 : z0, zb = up ? z0 : z1, dir = up ? 1 : -1, w = o.w || 1.2, g = o.ghost || 0;
+  let s = loftF(F, ri, z0, ri, z1, mi, toneI, true) + (o.inside || '') + annulus(F, zt, ro, ri, dir, m) + ringInk(F, ro, zt, w*.6) + ringInk(F, ri, zt, w*.5);
+  s += o.body || '';
+  s += op(1 - .88*g, loftF(F, ro, z0, ro, z1, m, o.shade || tone) + (o.skin || '')) + (o.lines || '');
+  s += nearAnnulus(F, zt, ro, ri, dir, m) + nearInk(F, ro, zt, w*.6) + nearInk(F, ri, zt, w*.5);
+  return s + sideInk(F, [[z0, ro], [z1, ro]], w) + nearInk(F, ro, zb, w);
+}
+const ringPart = (F, ro, ri, z0, z1, m, w = 1) => tubeF(F, ro, ri, z0, z1, m, m, { w, shade:toneI });
+function order(items){ return items.filter(x => x && x[1]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join(''); }
+
+/* ---------- camera ---------- */
+let VB = [0, 0, W, H];
+function camera(yaw, pitch, c, w){ RC = [0,0]; RCZ = 0; OX = 0; OY = 0; CAM_LIM = null; setCam(yaw, pitch); INK_K = w/585*.95;
+  const q = P(...c), h = w*H/W; VB = [q[0] - w/2, q[1] - h*.46, w, h]; }
+function camPath(t, keys, drift = 0){
+  let a = keys[0], b = keys[0], k = 0;
+  for (let i = 1; i < keys.length; i++) if (t >= keys[i][0]){ a = b = keys[i]; } else { a = keys[i-1]; b = keys[i]; k = E(t, b[1].from != null ? b[1].from : a[0], b[0]); break; }
+  const A = a[1], B = b[1], lw = Math.exp(lp(Math.log(A.w), Math.log(B.w), k));
+  camera(lp(A.yaw, B.yaw, k) + drift, lp(A.pitch || 30, B.pitch || 30, k), lp3(A.c, B.c, k), lw);
+}
+const px = p => { const q = P(...p); return [(q[0] - VB[0])/VB[2]*W, (q[1] - VB[1])/VB[3]*H]; };
+const hud = s => `<g transform="translate(${VB[0].toFixed(3)} ${VB[1].toFixed(3)}) scale(${(VB[2]/W).toFixed(6)})">${s}</g>`;
+
+/* ---------- overlay (frame pixels) ---------- */
+const MONO = 'font-family="ui-monospace,Menlo,monospace" font-weight="800" letter-spacing=".04em"';
+const M2 = (pts, close) => 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + (close ? 'Z' : '');
+const ink2 = (pts, w = 3, col = INK, close = false) => `<path d="${M2(pts, close)}" fill="none" stroke="${col}" ${sw(w)} stroke-linejoin="round" stroke-linecap="round"/>`;
+const rect2 = (x, y, w, h, c, r = 14, lw = 3.4) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${r}" fill="${c}" stroke="${INK}" ${sw(lw)}/>`;
+const circ2 = (x, y, r, c, lw = 3) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" ${lw ? `stroke="${INK}" ${sw(lw)}` : ''}/>`;
+const text2 = (x, y, s, fs = 34, col = INK, anchor = 'middle') => `<text x="${f(x)}" y="${f(y)}" font-size="${fs}" text-anchor="${anchor}" ${MONO} fill="${col}">${s}</text>`;
+const tick2 = (x, y, r, k = 1, col = GRN) => k <= 0 ? '' : circ2(x, y, r, col) + ink2([[x - r*.45, y + r*.02], [x - r*.1, y + r*.38], [x + r*.5, y - r*.36]], r*.22, '#fff');
+// a cream pill; `to` = 3D point it points at; (x, y) = its centre in frame pixels
+function pill(x, y, txt, o = {}){
+  const fs = o.fs || 30, h = fs*1.8, w = txt.length*fs*.645 + fs*1.5, k = o.op == null ? 1 : o.op; if (k <= .01) return '';
+  x = Math.max(w/2 + 24, Math.min(W - w/2 - 24, x)); y = Math.max(h/2 + 24, Math.min(905 - h/2, y));
+  const ld = o.to ? (p => ink2([[x, y], p], 3) + circ2(p[0], p[1], 6, INK, 0))(o.to.length === 3 ? px(o.to) : o.to) : '';
+  return `<g class="tag" opacity="${k.toFixed(3)}">${ld}<rect x="${f(x - w/2)}" y="${f(y - h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" fill="${o.fill || (o.on ? PILL_ON : PILL)}" stroke="${INK}" ${sw(3.4)}/>${text2(x, y + fs*.355, txt, fs, o.col || INK)}</g>`;
+}
+const labelAt = (p3, dx, dy, txt, o = {}) => { const q = px(p3); return pill(q[0] + dx, q[1] + dy, txt, { to:p3, ...o }); };
+
+/* ---------- timeline cues ---------- */
+const SHOT = {}; if (TL) for (const s of TL.shots) SHOT[s.scene] = { D: s.end - s.start, c: s.lines.map(l => l.start - s.start), e: s.lines.map(l => l.start + l.dur - s.start) };
+
+
+/* ---------- deck and shadows ---------- */
+function deck(x0, y0, x1, y1){
+  const A = on(PZ(-4), rrUV(x0, y0, x1, y1, 8)), B = on(PZ(0), rrUV(x0, y0, x1, y1, 8));
+  let s = loft(A, B, n => toneI(n, DECKM)) + fill(pd(B), DECKM.l), d = '';
+  for (let x = x0 + 14; x < x1 - 8; x += 18) for (let y = y0 + 14; y < y1 - 8; y += 18) d += pd(((x - x0 + y - y0 - 28)/18) % 2 ? [[x, y, .05], [x + 5, y + 1.6, .05]] : [[x, y, .05], [x + 1.6, y + 5, .05]], false);
+  return s + `<path d="${d}" fill="none" stroke="${DECKM.m}" stroke-width="1" stroke-linecap="round"/>` + ink(pd(B), 1) + hullInk([...A, ...B], 1.7);
+}
+let DECK = [-120, -120, 120, 120];
+const onDeck = sh => clipTo(on(PZ(0), rrUV(...DECK, 8)), sh);
+const shadowCyl = (F, r, z0, z1) => castShadow([...ringF(F, r, z0, 28), ...ringF(F, r, z1, 28)]);
+const wood = (x0, y0, x1, y1, z0, z1) => box(x0, y0, z0, x1, y1, z1, WOOD, toneI, 1);
+const line3 = (a, b, w, col = INK) => `<path d="${pd([a, b], false)}" fill="none" stroke="${col}" ${sw(w)} stroke-linecap="round"/>`;
+const veil = k => k <= 0 ? '' : `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f2efe7" opacity="${cl(k).toFixed(3)}"/>`;
+
+/* =============================================== YOUR PARTS ============================================================ */
+// Demo: a vertical tank with a bolted lid (replace with the real machine, drawn from the manual's drawings).
+const COUNTS = { lidBolts: 8 };
+function tankPart(F, o = {}){
+  const lid = mv(F, 0, 0, 60 + (o.lid || 0));
+  const body = tubeF(F, 26, 23, 6, 60, PIPEM, { l:'#c9d0d3', m:'#a9b1b5', d:'#848d92' }, { w:1.6, ghost:o.ghost || 0, inside:o.inside || '' });
+  const legs = order([[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, y]) => [dot(CAM_V, at(F, 17*x, 17*y, 0)), boxF(F, 17*x - 2, 17*y - 2, 0, 17*x + 2, 17*y + 2, 8, ACTM, .8)]));
+  const bolts = Array.from({ length:COUNTS.lidBolts }, (_, i) => rodF(mv(lid, 24.5*Math.cos(i*45*RAD), 24.5*Math.sin(i*45*RAD), 3), 0, 0, 0, 1.4 + 9*(o.bolts || 0), 1.4, BOLTM, .7, 1.4, 6)).join('');
+  const lidS = rodF(lid, 0, 0, 0, 3, 28, BRZ, 1.4, 28, 64) + rodF(lid, 0, 0, 3, 6, 9, BRZ, 1, 9, 40) + op(1 - (o.bolts || 0), bolts);
+  return part('tank', legs + body + lidS);
+}
+
+/* =============================================== STATE (pure function of scene, t) ===================================== */
+// Keep every moving quantity here, so tests can check the order of operations (e.g. bolts out before the lid lifts).
+const BASE = { bolts:0, lid:0, ghost:0 };
+function stateAt(scene, t){
+  const S = { ...BASE }, q = SHOT[scene]; if (!q) return S; const { D, c, e } = q;
+  if (scene === 'intro') Object.assign(S, { ghost: E(t, c[0] + .5, c[0] + 1.5), bolts: c[1] != null ? E(t, c[1], c[1] + 1.5) : 0, lid: c[1] != null ? 30*E(t, c[1] + 1.6, D - .5) : 0 });
+  return S;
+}
+
+/* =============================================== SCENES ================================================================= */
+// One function per scene name in script.json. Each sets the camera, draws, and adds overlay pills via hud().
+const SCN = {
+  intro(t, S, { D, c, e }){
+    DECK = [-70, -70, 70, 70]; camPath(t, [[0, { yaw:38, pitch:28, c:[0, 0, 40], w:260 }], [D, { yaw:52, pitch:28, c:[0, 0, 46], w:250 }]]);
+    let s = deck(...DECK) + onDeck(shadowCyl(FR0, 26, 0, 66)) + tankPart(FR0, S);
+    const h = labelAt(polF(FR0, 28, 45, 61 + S.lid), 260, -120, 'LID', { op: E(t, c[0], c[0] + .4) })
+      + pill(1500, 300, 'DEMO SCENE', { on:true, fs:40, op: E(t, .2, .6) });
+    return s + hud(h);
+  },
+};
+// A scene in the timeline that has no drawing yet shows a clear placeholder (the figure test fails on it).
+function todo(name){ camera(45, 30, [0, 0, 40], 300); return deck(-70, -70, 70, 70) + hud(`<g data-todo="1">${rect2(560, 380, 800, 200, '#fff4d6', 20, 4)}${text2(960, 495, 'SCENE "' + name + '" NOT DRAWN YET', 40)}</g>`); }
+
+/* ---------- clock, hook (keep) ---------- */
+let SCENE = '', ui = null, loopOn = false;
+const NAMES = TL ? TL.shots.map(s => s.scene) : Object.keys(SCN);
+function draw(st){ SCENE = st.scene; const S = stateAt(st.scene, st.t); return SCN[st.scene] && SHOT[st.scene] ? SCN[st.scene](st.t, S, SHOT[st.scene]) : todo(st.scene); }
+function clock(){ if (loopOn || !ui) return; loopOn = true; ui.animate(dt => { if (ui.st.frozen){ loopOn = false; return false; } const q = SHOT[ui.st.scene]; ui.st.t = q ? (ui.st.t + dt) % q.D : ui.st.t + dt; return true; }); }
+function setSc(st, n, keep){ if (!NAMES.includes(n)) return false; st.scene = n; st.t = 0; if (!keep) st.frozen = false; if (ui){ ui.render(); if (!st.frozen) clock(); } return true; }
+ui = mountFigure({ fig:'01', turn:'full', title:'__TITLE__', credit:false, size:[300, 300, 260], palette:'mustard',
+  state:{ scene:NAMES[0], t:0, frozen:false }, scene:draw, buttons: NAMES.map(n => ({ label:n, onClick: st => setSc(st, n) })),
+  params: (st, q) => { if (NAMES.includes(q.get('scene'))) st.scene = q.get('scene'); if (q.has('t')){ st.t = Math.max(0, +q.get('t') || 0); st.frozen = true; } } });
+const frame = () => document.getElementById('fig').setAttribute('viewBox', VB.map(v => v.toFixed(3)).join(' '));
+{ const r0 = ui.render; ui.render = () => { r0(); frame(); }; }
+ui.render(); if (!ui.st.frozen) clock();
+window.fig = { scenes: NAMES.slice(), counts: COUNTS, stateAt,
+  setScene(n){ return setSc(ui.st, n, true); },
+  setTime(s){ ui.st.frozen = true; ui.st.t = Math.max(0, +s || 0); ui.render(); return ui.st.t; },
+  setView(v = {}){ if ('labels' in v) document.documentElement.classList.toggle('nolabels', !v.labels); ui.render(); },
+  getState(){ return { scene: ui.st.scene, t: ui.st.t }; } };
+</script></body></html>

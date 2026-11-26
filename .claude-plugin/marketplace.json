@@ -1,0 +1,8 @@
+{
+  "name": "machinery-explainer",
+  "owner": { "name": "metaweave" },
+  "description": "Narrated isometric explainer videos from machinery manuals and procedures.",
+  "plugins": [
+    { "name": "machinery-explainer", "source": "./", "description": "Turns machinery manuals and procedures into narrated isometric explainer videos." }
+  ]
+}

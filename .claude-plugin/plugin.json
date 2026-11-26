@@ -1,0 +1,9 @@
+{
+  "name": "machinery-explainer",
+  "displayName": "Machinery explainer videos",
+  "description": "Turns machinery manuals and procedures into narrated isometric explainer videos (YouTube long-form and Shorts), with sourced facts, a free local voice, captions, chapters and subtitles.",
+  "version": "0.1.0",
+  "author": { "name": "metaweave" },
+  "license": "MIT",
+  "keywords": ["video", "youtube", "marine engineering", "machinery", "manual", "isometric", "explainer", "maintenance"]
+}
